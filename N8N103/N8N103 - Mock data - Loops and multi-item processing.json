@@ -1,0 +1,414 @@
+{
+  "name": "N8N - Mock data - Loops and multi-item processing",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        64,
+        624
+      ],
+      "id": "f73566ce-4f96-477e-b229-8e656f381167",
+      "name": "ManualTrigger"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"products\": [\n    { \"item_name\": \"Laptop\", \"category\": \"electronics\", \"price\": 899 },\n    { \"item_name\": \"T-Shirt\", \"category\": \"clothing\", \"price\": 25 },\n    { \"item_name\": \"Headphones\", \"category\": \"Electronics\", \"price\": 150 },\n    { \"item_name\": \"Coffee Mug\", \"category\": \"homeware\", \"price\": 12 },\n    { \"item_name\": \"Monitor\", \"category\": \"electronics\", \"price\": 320 }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        624
+      ],
+      "id": "19a77313-b0ee-4484-b570-89dc0279ae02",
+      "name": "Mock Product Catalog"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "products",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        496,
+        624
+      ],
+      "id": "0cdbc22d-67b5-45ba-9b4f-33b49fe7f22e",
+      "name": "Split Into Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f012",
+              "name": "final_price",
+              "type": "number",
+              "value": "={{ $json.price }}"
+            },
+            {
+              "id": "f013",
+              "name": "note",
+              "type": "string",
+              "value": "No discount for this category"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        544
+      ],
+      "id": "7b83e75b-8acf-4bff-938e-75a3a7fbd9db",
+      "name": "Keep Full Price"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f014",
+              "name": "batch_number",
+              "type": "number",
+              "value": "={{ $runIndex + 1 }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1072,
+        944
+      ],
+      "id": "4d637f85-cd1a-4c5c-8f2e-27fda37f001d",
+      "name": "Tag With Batch Number"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        752
+      ],
+      "id": "7532e954-4990-4499-977e-2a64144f2000",
+      "name": "All Batches Done"
+    },
+    {
+      "parameters": {
+        "content": "## Mock data\n\nOne Set node holds the whole test catalog as raw JSON. Split Out turns that single item into five items.\n\nEdit the JSON here to change your test data, or pin the output of Split Into Items and edit items directly in the output panel.",
+        "height": 260,
+        "width": 640,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        320
+      ],
+      "id": "874fc711-ed6a-4438-a622-683ff529f258",
+      "name": "Sticky Mock Data"
+    },
+    {
+      "parameters": {
+        "content": "## Path 1: n8n loops for you\n\nNo loop node here. The If node runs once and evaluates all five items, sending each one down the true or false branch. This is how most multi-item processing should be built.\n\nCheck the item counts on each branch after running.",
+        "height": 300,
+        "width": 520,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        0
+      ],
+      "id": "07bfcb2f-ed8f-46c6-9d06-725af7575d78",
+      "name": "Sticky Implicit"
+    },
+    {
+      "parameters": {
+        "content": "## Path 2: when you need an explicit loop\n\nBatch size is 2, so this runs three times. Output 1 (loop) feeds the batch into Tag With Batch Number, which connects back into the loop node. Without that return wire the loop never iterates.\n\nOutput 0 (done) fires once at the end with all five items collected.",
+        "height": 360,
+        "width": 520,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        752,
+        1152
+      ],
+      "id": "d354285a-5bcc-45f7-8478-0c479323eaf3",
+      "name": "Sticky Explicit"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c001",
+              "leftValue": "={{ $json.category }}",
+              "rightValue": "electronics",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        432
+      ],
+      "id": "e8b7ca7d-0fc6-422d-8c4f-57b580066265",
+      "name": "Is Electronics?2"
+    },
+    {
+      "parameters": {
+        "batchSize": 2,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        800,
+        832
+      ],
+      "id": "c160c8ef-4900-41d7-8a90-ab6673da4d32",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f010",
+              "name": "final_price",
+              "type": "number",
+              "value": "={{ Math.round($json.price * 0.9 * 100) / 100 }}"
+            },
+            {
+              "id": "f011",
+              "name": "note",
+              "type": "string",
+              "value": "10 percent electronics discount applied"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        336
+      ],
+      "id": "62d2f1ca-9da8-4342-92fc-1c8f11e88226",
+      "name": "Apply Discount2"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "UwUBSMNuta2Asbpx",
+          "mode": "list",
+          "cachedResultName": "store_products",
+          "cachedResultUrl": "/projects/doD2rSPhfVmJ9UsG/datatables/UwUBSMNuta2Asbpx"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "item_name": "={{ $json.item_name }}",
+            "category": "={{ $json.category }}",
+            "price": "={{ $json.price }}",
+            "batch_number": "={{ $json.batch_number }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "item_name",
+              "displayName": "item_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "batch_number",
+              "displayName": "batch_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        944
+      ],
+      "id": "40d6dd78-c03b-438a-83ae-f6aae26847f2",
+      "name": "Insert row"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "ManualTrigger": {
+      "main": [
+        [
+          {
+            "node": "Mock Product Catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Product Catalog": {
+      "main": [
+        [
+          {
+            "node": "Split Into Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Into Items": {
+      "main": [
+        [
+          {
+            "node": "Is Electronics?2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag With Batch Number": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Electronics?2": {
+      "main": [
+        [
+          {
+            "node": "Apply Discount2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keep Full Price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [
+          {
+            "node": "All Batches Done",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag With Batch Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dd0b555c-6aaa-42a1-9ddd-9e6dec6466a4",
+  "meta": {
+    "instanceId": "1df2f889542cc981641e793e1850841e618e1512a2c016c692e1b8532227fea4"
+  },
+  "nodeGroups": [],
+  "id": "qZ58kcWGCfEPrzd3",
+  "tags": []
+}

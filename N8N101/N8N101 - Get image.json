@@ -1,0 +1,56 @@
+{
+  "name": "Get image",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -80
+      ],
+      "id": "771f1dbb-c264-4513-94e3-6a5e40b0d013",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://picsum.photos/400/300",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -48,
+        -80
+      ],
+      "id": "7ca0960a-1739-4712-8143-8696969d76ac",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5180fe73-e6b8-4ee3-8d7a-0fbfcbeb7706",
+  "meta": {
+    "instanceId": "1df2f889542cc981641e793e1850841e618e1512a2c016c692e1b8532227fea4"
+  },
+  "nodeGroups": [],
+  "id": "2ajBDO5o35GueJRa",
+  "tags": []
+}

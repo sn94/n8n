@@ -1,0 +1,11 @@
+﻿cod,name,cuisine,category,isSpicy,keyIngredients
+1,Sushi,Japanese,Main Dish,false,"Vinegared rice, Nori, Raw or cooked fish, Wasabi"
+2,Pad Thai,Thai,Noodles,true,"Rice noodles, Tamarind paste, Peanuts, Lime, Shrimp or tofu"
+3,Pho,Vietnamese,Soup,false,"Rice noodles, Beef or chicken broth, Star anise, Fresh herbs"
+4,Kimchi Jjigae,Korean,Stew,true,"Aged kimchi, Pork or tofu, Gochugaru, Scallions"
+5,Mapo Tofu,Chinese (Sichuan),Main Dish,true,"Soft tofu, Minced pork, Doubanjiang, Sichuan peppercorns"
+6,Butter Chicken (Murgh Makhani),Indian,Curry,false,"Chicken, Tomato gravy, Butter, Cream, Garam masala"
+7,Biryani,South Asian / Indian,Rice Dish,true,"Basmati rice, Spiced meat or vegetables, Saffron, Fried onions"
+8,Nasi Goreng,Indonesian / Malaysian,Rice Dish,true,"Fried rice, Kecap manis, Shallots, Garlic, Egg"
+9,Dim Sum (Har Gow),Chinese (Cantonese),Appetizer,false,"Wheat/starch wrapper, Shrimp, Bamboo shoots, Sesame oil"
+10,Tonkotsu Ramen,Japanese,Noodles,false,"Alkaline wheat noodles, Pork bone broth, Chashu pork, Soft-boiled egg"

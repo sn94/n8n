@@ -1,0 +1,65 @@
+{
+  "name": "N8N101 - Working with Binary Nodes",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "b1b2b3b4-0001-0001-0001-000000000001",
+      "name": "When clicking Execute workflow"
+    },
+    {
+      "parameters": {
+        "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0],
+      "id": "b1b2b3b4-0001-0001-0001-000000000002",
+      "name": "Fetch PDF"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [440, 0],
+      "id": "b1b2b3b4-0001-0001-0001-000000000003",
+      "name": "Extract Text from PDF"
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [660, 0],
+      "id": "b1b2b3b4-0001-0001-0001-000000000004",
+      "name": "Convert to CSV"
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [[{"node": "Fetch PDF", "type": "main", "index": 0}]]
+    },
+    "Fetch PDF": {
+      "main": [[{"node": "Extract Text from PDF", "type": "main", "index": 0}]]
+    },
+    "Extract Text from PDF": {
+      "main": [[{"node": "Convert to CSV", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

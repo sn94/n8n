@@ -1,0 +1,68 @@
+{
+  "name": "N8N101 - Edit Fields Manual Mapping",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "3074626a-ebae-4171-8a1e-98c44cfe5fad",
+      "name": "When clicking Execute workflow"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "[\n  { \"orderID\": \"001\", \"employeeName\": \"Alice\", \"dept\": \"Sales\", \"total\": 1200, \"country\": \"USA\" },\n  { \"orderID\": \"002\", \"employeeName\": \"Bob\", \"dept\": \"Marketing\", \"total\": 1500, \"country\": \"UK\" },\n  { \"orderID\": \"003\", \"employeeName\": \"Charlie\", \"dept\": \"HR\", \"total\": 900, \"country\": \"Canada\" }\n]",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [208, 0],
+      "id": "46f1f7ec-0abf-4c64-958f-5f75a0f473dc",
+      "name": "Sample Order Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "46414ca2-86e8-4869-ace4-983f832acd95",
+              "name": "orderID",
+              "value": "={{$json.orderID}}",
+              "type": "string"
+            },
+            {
+              "id": "ddb48c59-36bb-4dd7-a4f4-8ae7fad7acd1",
+              "name": "employeeName",
+              "value": "={{$json.employeeName}}",
+              "type": "string"
+            },
+            {
+              "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "name": "total",
+              "value": "={{$json.total}}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [416, 0],
+      "id": "f128e60c-b87d-4a5d-a31e-14c087eb6760",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [[{"node": "Sample Order Data", "type": "main", "index": 0}]]
+    },
+    "Sample Order Data": {
+      "main": [[{"node": "Edit Fields", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

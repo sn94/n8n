@@ -1,0 +1,128 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-240, 128],
+      "id": "a63dc8fd-c788-41d6-824d-4b8f0cbeb098",
+      "name": "When clicking Execute workflow"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"orders\": [\n    { \"orderID\": 101, \"customer\": \"Alice\", \"total\": 85, \"source\": \"web\" },\n    { \"orderID\": 102, \"customer\": \"Bob\", \"total\": 120, \"source\": \"web\" }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [0, 0],
+      "id": "3c24e996-98e4-4b88-a4bf-69373fcb6d71",
+      "name": "Online Form Orders",
+      "notesInFlow": true,
+      "notes": "Simulates orders received from an online form"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "orders",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [240, 0],
+      "id": "99b89abc-cd0e-432a-8181-b8318cb5998a",
+      "name": "Split Online Orders",
+      "notesInFlow": true,
+      "notes": "1 item with array to 2 individual items"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"orders\": [\n    { \"orderID\": 201, \"customer\": \"Charlie\", \"total\": 200, \"source\": \"api\" },\n    { \"orderID\": 202, \"customer\": \"David\", \"total\": 65, \"source\": \"api\" }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [0, 240],
+      "id": "38dfef82-cdde-4d48-9381-f3754ad33730",
+      "name": "API Orders",
+      "notesInFlow": true,
+      "notes": "Simulates orders received from an external API"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "orders",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [240, 240],
+      "id": "99ccc6b5-cb3e-45e2-a347-2965e3190f29",
+      "name": "Split API Orders",
+      "notesInFlow": true,
+      "notes": "1 item with array to 2 individual items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [480, 128],
+      "id": "21a22f43-e624-4045-980f-12f8eedd10fe",
+      "name": "Merge All Orders",
+      "notesInFlow": true,
+      "notes": "Appends both streams into a single list of 4 orders"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "allOrders",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [720, 128],
+      "id": "467b3bf8-b355-4ac7-9f00-0294067ff7f7",
+      "name": "Collect Into Array",
+      "notesInFlow": true,
+      "notes": "4 separate items into 1 item containing all orders in a single array"
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {"node": "Online Form Orders", "type": "main", "index": 0},
+          {"node": "API Orders", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Online Form Orders": {
+      "main": [[{"node": "Split Online Orders", "type": "main", "index": 0}]]
+    },
+    "Split Online Orders": {
+      "main": [[{"node": "Merge All Orders", "type": "main", "index": 0}]]
+    },
+    "API Orders": {
+      "main": [[{"node": "Split API Orders", "type": "main", "index": 0}]]
+    },
+    "Split API Orders": {
+      "main": [[{"node": "Merge All Orders", "type": "main", "index": 1}]]
+    },
+    "Merge All Orders": {
+      "main": [[{"node": "Collect Into Array", "type": "main", "index": 0}]]
+    }
+  },
+  "pinData": {
+    "Online Form Orders": [{"orders": [{"orderID": 101, "customer": "Alice", "total": 85, "source": "web"}, {"orderID": 102, "customer": "Bob", "total": 120, "source": "web"}]}],
+    "Split Online Orders": [{"orderID": 101, "customer": "Alice", "total": 85, "source": "web"}, {"orderID": 102, "customer": "Bob", "total": 120, "source": "web"}],
+    "API Orders": [{"orders": [{"orderID": 201, "customer": "Charlie", "total": 200, "source": "api"}, {"orderID": 202, "customer": "David", "total": 65, "source": "api"}]}],
+    "Split API Orders": [{"orderID": 201, "customer": "Charlie", "total": 200, "source": "api"}, {"orderID": 202, "customer": "David", "total": 65, "source": "api"}],
+    "Merge All Orders": [{"orderID": 101, "customer": "Alice", "total": 85, "source": "web"}, {"orderID": 102, "customer": "Bob", "total": 120, "source": "web"}, {"orderID": 201, "customer": "Charlie", "total": 200, "source": "api"}, {"orderID": 202, "customer": "David", "total": 65, "source": "api"}],
+    "Collect Into Array": [{"allOrders": [{"orderID": 101, "customer": "Alice", "total": 85, "source": "web"}, {"orderID": 102, "customer": "Bob", "total": 120, "source": "web"}, {"orderID": 201, "customer": "Charlie", "total": 200, "source": "api"}, {"orderID": 202, "customer": "David", "total": 65, "source": "api"}]}]
+  },
+  "meta": {
+    "instanceId": "40b0be7660006c2acebc373c99c555434253c8ca2be509a592072906f6de90b0"
+  }
+}

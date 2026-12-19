@@ -1,0 +1,26 @@
+payable_id,customer,expire_date,is_paid,total_amount,late_charge,concept,payment_date,expected_status,expected_action
+PAY-1001,Acme Corp,2026-10-15,true,1250.00,0,Cloud Hosting Services - Oct,2026-10-12,PAID_ON_TIME,No action required
+PAY-1002,Globex Industries,2026-10-20,true,4500.50,0.00,Annual Software License,2026-10-20,PAID_ON_TIME,No action required
+PAY-1003,Soylent Logistics,2026-09-30,true,890.00,44.50,Freight & Delivery Q3,2026-10-08,PAID_LATE,Archive with late fee applied
+PAY-1004,Initech Solutions,2026-11-01,true,320.75,,Office Supplies Batch #4,2026-10-28,PAID_ON_TIME,No action required
+PAY-1005,Umbrella Healthcare,2026-12-05,false,7800.00,,Medical Equipment Lease,,PENDING,Send upcoming due reminder
+PAY-1006,Stark Enterprises,2026-11-30,false,15400.00,0,R&D Consulting Retainer,,PENDING,Send upcoming due reminder
+PAY-1007,Wayne Manufacturing,2026-12-15,false,2100.00,0.00,Raw Materials Shipment,,PENDING,No immediate action
+PAY-1008,Cyberdyne Systems,2026-10-10,false,6200.00,310.00,AI Server Infrastructure,,OVERDUE,Escalate to collections & apply late fee
+PAY-1009,Wonka Confectionery,2026-11-10,false,950.25,47.50,Packaging & Labels,,OVERDUE,Send overdue notice
+PAY-1010,Tyrell Corporation,2026-11-18,false,3400.00,,Biotech Lab Maintenance,,OVERDUE_NO_FEE,Calculate late charge and send reminder
+PAY-1011,Massive Dynamic,2026-08-01,false,12900.00,1290.00,Patent Legal Advisory,,SEVERELY_OVERDUE,Suspend service & legal escalation
+PAY-1012,Pied Piper,2026-11-05,true,0,0,Promotional Trial Credit,2026-11-01,ZERO_AMOUNT,Close zero-balance invoice
+PAY-1013,Hooli Corp,2026-11-12,false,0.00,,Sandbox Environment Tier,,ZERO_AMOUNT,Auto-close zero-amount payable
+PAY-1014,Aperture Science,2026-10-25,false,-1,,Corrupted POS Sync Entry,,INVALID_AMOUNT,Flag for manual data review
+PAY-1015,Black Mesa Research,2026-11-02,true,-1,0,Refund / Credit Memo Adjustment,2026-11-03,INVALID_OR_CREDIT,Verify if credit note or system error
+PAY-1016,Dunder Mifflin,2026-10-18,false,-250.00,0,Returned Paper Stock Credit,,CREDIT_NOTE,Apply credit to next invoice
+PAY-1017,Los Pollos Hermanos,2026-10-30,true,1850.00,0,Cold Storage Maintenance,,ANOMALY_MISSING_PAY_DATE,Flag: marked paid but missing payment_date
+PAY-1018,Vandelay Industries,2026-11-28,false,2750.00,137.50,Import/Export Customs Fee,2026-11-15,ANOMALY_UNPAID_WITH_DATE,Flag: has payment_date but is_paid is false
+PAY-1019,Oceanic Airlines,2026-12-20,false,5300.00,265.00,Catering Supply Contract,,ANOMALY_PREMATURE_FEE,Flag: late_charge applied before expire_date
+PAY-1020,Nakatomi Trading,2026-09-15,true,4100.00,-50.00,Security System Upgrade,2026-09-20,ANOMALY_NEGATIVE_FEE,Flag: negative late_charge value
+PAY-1021,,2026-11-09,false,640.00,32.00,Unassigned Courier Service,,ANOMALY_MISSING_CUSTOMER,Flag: missing customer name
+PAY-1022,Sterling Cooper,2026-11-14,false,,0,Media Buying Campaign,,ANOMALY_MISSING_AMOUNT,Flag: missing total_amount
+PAY-1023,Gekko & Co,2026-11-22,true,9999.99,,,2026-11-22,ANOMALY_MISSING_CONCEPT,Flag: missing concept description
+PAY-1024,Prestige Worldwide,2026-11-23,false,1500.00,0,Event Production Deposit,,DUE_TODAY,Send same-day payment due alert
+PAY-1025,Bluth Company,2026-10-05,true,2200.00,110.00,Model Home Construction,2026-10-01,ANOMALY_EARLY_WITH_FEE,Flag: paid before expire_date but charged late fee

@@ -1,0 +1,77 @@
+{
+  "name": "N8N103 - Mock Data SubWorkflow error",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cb5707bf-aa94-47d2-968f-b9ceea75f52b",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f001",
+              "name": "error_message",
+              "type": "string",
+              "value": "={{ $json.execution.error.message }}"
+            },
+            {
+              "id": "f002",
+              "name": "failed_workflow",
+              "type": "string",
+              "value": "={{ $json.workflow.name }}"
+            },
+            {
+              "id": "f003",
+              "name": "last_node",
+              "type": "string",
+              "value": "={{ $json.execution.lastNodeExecuted }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6784bb1c-5cc7-41d2-89dc-420b4b60c28c",
+      "name": "Extract Error Info"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Error Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2a59cf0b-fdca-4f85-a768-a6239e850e06",
+  "meta": {
+    "instanceId": "1df2f889542cc981641e793e1850841e618e1512a2c016c692e1b8532227fea4"
+  },
+  "nodeGroups": [],
+  "id": "WsaibTfK7f5ybv2V",
+  "tags": []
+}

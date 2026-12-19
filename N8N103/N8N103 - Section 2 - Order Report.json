@@ -1,0 +1,115 @@
+{
+  "name": "Section 2 - Order Report",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -144
+      ],
+      "id": "3f645b7a-68f0-4389-8204-d7f52c89b12a",
+      "name": "TriggerManual"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "tSKKY3zp1HIQm2Ge",
+          "mode": "list",
+          "cachedResultName": "n8n102_course_orders",
+          "cachedResultUrl": "/projects/fOKZAh80M3X4SCNX/datatables/tSKKY3zp1HIQm2Ge"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -176,
+        -128
+      ],
+      "id": "3dd0b212-b4b8-49a3-b01c-50f10f58baa2",
+      "name": "GetAllOrders",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": " total"
+            },
+            {
+              "field": "order_id"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "status",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        32,
+        -128
+      ],
+      "id": "660bd02f-5b0d-4086-9fa7-17e8246a28fb",
+      "name": "SummarizeByStatus"
+    },
+    {
+      "parameters": {
+        "content": "# Order Webhook Processor\n\nOwned By: Your Name\nLast Updated: Date\n\nReceives incoming orders via webhook, validates required fields,\nand passes to sub-workflow for processing.\n\n## Endpoints\n- POST /course/n8n102/new-order\n\n## Authentication\n- Requires X-API-Key header\n\n## Validation\n- order_id (required)\n- customer_id (required)\n- total (required)\n\nPart of: n8n Foundations Program, N8N102 Course, Section 2",
+        "height": 304,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        48
+      ],
+      "id": "40edc7b3-5548-443d-8bc7-7ac1ec2bdbb6",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "TriggerManual": {
+      "main": [
+        [
+          {
+            "node": "GetAllOrders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetAllOrders": {
+      "main": [
+        [
+          {
+            "node": "SummarizeByStatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5478cdcd-af99-4118-8f51-a99f74034b76",
+  "meta": {
+    "instanceId": "83530a0d23f6961de8c60515ad013e6372e240ff37b57ddcfa7f661c8b5d7f1f"
+  },
+  "nodeGroups": [],
+  "id": "w1pMbGgsbebFhsFj",
+  "tags": []
+}

@@ -1,0 +1,245 @@
+
+  {
+    "name": "Orders Filtered",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"orders\": [\n    { \"orderID\": 1, \"region\": \"Americas\", \"price\": 120 },\n    { \"orderID\": 2, \"region\": \"EMEA\", \"price\": 80 },\n    { \"orderID\": 3, \"region\": \"Americas\", \"price\": 200 }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -752,
+        192
+      ],
+      "id": "de211408-11ff-4c55-9ae1-7a00fd2f2b5f",
+      "name": "Sample Order Data",
+      "notesInFlow": true,
+      "notes": "Creates a sample dataset with 3 orders across Americas and EMEA regions"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "orders",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        192
+      ],
+      "id": "39f6fdc8-71bb-4f4c-9f88-f51c3d344b34",
+      "name": "Split Out",
+      "notesInFlow": true,
+      "notes": "Converts the orders array into 3 individual items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1e2d3c4-0001-4000-8000-000000000001",
+              "leftValue": "={{ $json.region }}",
+              "rightValue": "Americas",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        192
+      ],
+      "id": "2689f7f6-b0b9-44cb-b3dc-e34f4156502c",
+      "name": "Filter Americas",
+      "notesInFlow": true,
+      "notes": "Keeps only orders where region = Americas (2 of 3 pass)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1e2d3c4-0002-4000-8000-000000000002",
+              "name": "price_with_tax",
+              "value": "={{ $json.price * 1.1 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -96,
+        192
+      ],
+      "id": "ca94c134-c930-4324-a036-9185fd6ea4bf",
+      "name": "Add 10% Tax",
+      "notesInFlow": true,
+      "notes": "Adds price_with_tax field using the expression: price * 1.1"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "price_with_tax"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        128,
+        192
+      ],
+      "id": "27b9e6ee-f08f-4878-96f1-dea3c8f80f5d",
+      "name": "Total Price",
+      "notesInFlow": true,
+      "notes": "Sums price_with_tax across all remaining items = 352"
+    }
+  ],
+  "connections": {
+    "Sample Order Data": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filter Americas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Americas": {
+      "main": [
+        [
+          {
+            "node": "Add 10% Tax",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add 10% Tax": {
+      "main": [
+        [
+          {
+            "node": "Total Price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Sample Order Data": [
+      {
+        "orders": [
+          {
+            "orderID": 1,
+            "region": "Americas",
+            "price": 120
+          },
+          {
+            "orderID": 2,
+            "region": "EMEA",
+            "price": 80
+          },
+          {
+            "orderID": 3,
+            "region": "Americas",
+            "price": 200
+          }
+        ]
+      }
+    ],
+    "Split Out": [
+      {
+        "orderID": 1,
+        "region": "Americas",
+        "price": 120
+      },
+      {
+        "orderID": 2,
+        "region": "EMEA",
+        "price": 80
+      },
+      {
+        "orderID": 3,
+        "region": "Americas",
+        "price": 200
+      }
+    ],
+    "Filter Americas": [
+      {
+        "orderID": 1,
+        "region": "Americas",
+        "price": 120
+      },
+      {
+        "orderID": 3,
+        "region": "Americas",
+        "price": 200
+      }
+    ],
+    "Add 10% Tax": [
+      {
+        "orderID": 1,
+        "region": "Americas",
+        "price": 120,
+        "price_with_tax": 132
+      },
+      {
+        "orderID": 3,
+        "region": "Americas",
+        "price": 200,
+        "price_with_tax": 220
+      }
+    ],
+    "Total Price": [
+      {
+        "price_with_tax": 352
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4509f7cc2984e5ae553c7b853a20008969b3d010d4e3a96bd17d980321f01662"
+  }
+}

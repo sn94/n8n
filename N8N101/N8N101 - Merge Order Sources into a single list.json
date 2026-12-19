@@ -1,0 +1,431 @@
+{
+  "name": "Appends both streams into a single list of 4 orders",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        96
+      ],
+      "id": "3338dd2f-a12c-4ed1-85f5-7270efb4ab25",
+      "name": "When clicking Execute workflow"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"orders\": [\n    { \"orderID\": 101, \"customer\": \"Alice\", \"total\": 85, \"source\": \"web\" },\n    { \"orderID\": 102, \"customer\": \"Bob\", \"total\": 120, \"source\": \"web\" }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "30979dad-508d-4791-8b22-a5ab84d16386",
+      "name": "Online Form Orders",
+      "notesInFlow": true,
+      "retryOnFail": false,
+      "notes": "Simulates orders received from an online form"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "orders",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "bfdf91ba-2db2-4354-9f5f-2e6d34ac4348",
+      "name": "Split Online Orders",
+      "notesInFlow": true,
+      "notes": "1 item with array to 2 individual items"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"orders\": [\n    { \"orderID\": 201, \"customer\": \"Charlie\", \"total\": 200, \"source\": \"api\" },\n    { \"orderID\": 202, \"customer\": \"David\", \"total\": 65, \"source\": \"api\" }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        192
+      ],
+      "id": "ace98827-a202-4543-8264-a1077d630567",
+      "name": "API Orders",
+      "notesInFlow": true,
+      "notes": "Simulates orders received from an external API"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "orders",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        448,
+        192
+      ],
+      "id": "7b38d10b-0280-452f-bba4-4017eb5ff7d1",
+      "name": "Split API Orders",
+      "notesInFlow": true,
+      "notes": "1 item with array to 2 individual items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        96
+      ],
+      "id": "eda0992e-36ce-4761-995c-706c3ef70ca3",
+      "name": "Merge All Orders",
+      "notesInFlow": true,
+      "notes": "Appends both streams into a single list of 4 orders"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "allOrders",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "f2c0b659-7e7d-471f-a132-953911c37663",
+      "name": "Collect Into Array",
+      "notesInFlow": true,
+      "notes": "4 separate items into 1 item containing all orders in a single array"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "total"
+            },
+            {
+              "field": "orderID"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "source",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        192
+      ],
+      "id": "16137c8e-1b99-4ed7-8def-055a1176a235",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"json\":[\n{\"orderID\": 201, \"customerID\": 1, \"price\": 120},\n{\"orderID\": 202, \"customerID\": 2, \"price\": 80}\n]}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        64,
+        416
+      ],
+      "id": "c7834e9b-c8b3-4389-8d0c-292c7147414d",
+      "name": "Orders Source"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "orderID",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        448
+      ],
+      "id": "42050757-58d2-4bb1-bb5c-a7d8428d7115",
+      "name": "CustomerXorder"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        336,
+        464
+      ],
+      "id": "7d839aaa-7206-470c-83d6-8d395b9119a6",
+      "name": "Split Out Order header",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "={{ $(\"Merge All Orders\").item.json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        304
+      ],
+      "id": "b098b172-917a-4987-92f5-e0a2b8277e17",
+      "name": "ConvertToCsv"
+    }
+  ],
+  "pinData": {
+    "Online Form Orders": [
+      {
+        "json": {
+          "orders": [
+            {
+              "orderID": 101,
+              "customer": "Alice",
+              "total": 85,
+              "source": "web"
+            },
+            {
+              "orderID": 102,
+              "customer": "Bob",
+              "total": 120,
+              "source": "web"
+            }
+          ]
+        }
+      }
+    ],
+    "Split Online Orders": [
+      {
+        "json": {
+          "orderID": 101,
+          "customer": "Alice",
+          "total": 85,
+          "source": "web"
+        }
+      },
+      {
+        "json": {
+          "orderID": 102,
+          "customer": "Bob",
+          "total": 120,
+          "source": "web"
+        }
+      }
+    ],
+    "API Orders": [
+      {
+        "json": {
+          "orders": [
+            {
+              "orderID": 201,
+              "customer": "Charlie",
+              "total": 200,
+              "source": "api"
+            },
+            {
+              "orderID": 202,
+              "customer": "David",
+              "total": 65,
+              "source": "api"
+            }
+          ]
+        }
+      }
+    ],
+    "Split API Orders": [
+      {
+        "json": {
+          "orderID": 201,
+          "customer": "Charlie",
+          "total": 200,
+          "source": "api"
+        }
+      },
+      {
+        "json": {
+          "orderID": 202,
+          "customer": "David",
+          "total": 65,
+          "source": "api"
+        }
+      }
+    ],
+    "Collect Into Array": [
+      {
+        "json": {
+          "allOrders": [
+            {
+              "orderID": 101,
+              "customer": "Alice",
+              "total": 85,
+              "source": "web"
+            },
+            {
+              "orderID": 102,
+              "customer": "Bob",
+              "total": 120,
+              "source": "web"
+            },
+            {
+              "orderID": 201,
+              "customer": "Charlie",
+              "total": 200,
+              "source": "api"
+            },
+            {
+              "orderID": 202,
+              "customer": "David",
+              "total": 65,
+              "source": "api"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Online Form Orders",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Online Form Orders": {
+      "main": [
+        [
+          {
+            "node": "Split Online Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Online Orders": {
+      "main": [
+        [
+          {
+            "node": "Merge All Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Orders": {
+      "main": [
+        [
+          {
+            "node": "Split API Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split API Orders": {
+      "main": [
+        [
+          {
+            "node": "Merge All Orders",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "CustomerXorder",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge All Orders": {
+      "main": [
+        [
+          {
+            "node": "Collect Into Array",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ConvertToCsv",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orders Source": {
+      "main": [
+        [
+          {
+            "node": "Split Out Order header",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Order header": {
+      "main": [
+        [
+          {
+            "node": "CustomerXorder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4e808cda-d2b5-4a0f-8ef0-ce19079bf215",
+  "meta": {
+    "instanceId": "1df2f889542cc981641e793e1850841e618e1512a2c016c692e1b8532227fea4"
+  },
+  "nodeGroups": [],
+  "id": "UKllUlOc3rixGr62",
+  "tags": []
+}

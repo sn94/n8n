@@ -1,0 +1,408 @@
+{
+  "name": "N8N103 - Mockup data - AI - test cases",
+  "nodes": [
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "eO2vwoBNiVe6XnDZ",
+          "mode": "list",
+          "cachedResultName": "payment_accounts",
+          "cachedResultUrl": "/projects/fOKZAh80M3X4SCNX/datatables/eO2vwoBNiVe6XnDZ"
+        },
+        "filterRows": true
+      },
+      "type": "n8n-nodes-base.evaluationTrigger",
+      "typeVersion": 4.7,
+      "position": [
+        -1568,
+        -32
+      ],
+      "id": "c91e934e-d208-4b16-bd2e-c9762a415e3a",
+      "name": "EvaluationTrigger",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb61ebeb-6bda-4c84-8285-461aac642fee",
+              "name": "late_days",
+              "value": "={{ $json.is_paid ? 0 : Math.trunc((new Date($json.expire_date)).getTime() - (new Date()).getTime()) / (24 * 60 * 60 * 1000) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1344,
+        -32
+      ],
+      "id": "350ed564-f353-4943-88fc-059d8ac9de93",
+      "name": "ApplyLateDays"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-safeguard-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        192
+      ],
+      "id": "94e59568-5482-40be-b3aa-dd98feaa2f2f",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Oe5MS6DQJCdf9R5x",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Customer: {{ $json.customer }}\nExpire date: {{ $json.expire_date }}\nLate days: {{ $json.late_days }}\nLate charge: {{ $json.late_charge }}\nPayment date:: {{ $json.payment_date }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You will write the suitable messages to warning customers about their payment status. If user is up-to-date on his payment, the message is about a surprise gift for good payment behavior. No more than 300 characters. Include emojis"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -624,
+        -32
+      ],
+      "id": "30e857d5-7952-45e7-b903-ee123b1a7d06",
+      "name": "WriteMessage"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "eO2vwoBNiVe6XnDZ",
+          "mode": "list",
+          "cachedResultName": "payment_accounts",
+          "cachedResultUrl": "/projects/fOKZAh80M3X4SCNX/datatables/eO2vwoBNiVe6XnDZ"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "payable_id",
+              "keyValue": "={{ $('ApplyLateDays').item.json.payable_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "is_paid": false,
+            "last_alert": "={{ $(\"WriteMessage\").item.json.text}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "payable_id",
+              "displayName": "payable_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customer",
+              "displayName": "customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expire_date",
+              "displayName": "expire_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "is_paid",
+              "displayName": "is_paid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "late_charge",
+              "displayName": "late_charge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "concept",
+              "displayName": "concept",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "payment_date",
+              "displayName": "payment_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_status",
+              "displayName": "expected_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_action",
+              "displayName": "expected_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_alert",
+              "displayName": "last_alert",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -304,
+        -48
+      ],
+      "id": "e916413e-e93d-460f-b20a-55993c07d5ac",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "66ab3b45-3a50-433c-ad4e-def9ea5fa5bf",
+              "leftValue": "={{ ! $json.is_paid && $json.late_charge > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        -1120,
+        -32
+      ],
+      "id": "cdbce55b-8bf3-4be1-9e7f-d7baf18d8c0b",
+      "name": "FilterNonPaid"
+    },
+    {
+      "parameters": {
+        "content": "## Messages writer\n** Send custom messages to customer in late & pending payment",
+        "height": 240,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        208
+      ],
+      "id": "d90a9404-f375-4676-a5f3-e066884e61ab",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## LIMITE DEL MODELO\n**RPM: 3\n THREE MESSAGES PER MINUTE\nSEND THREE REQUESTS, THEN WAIT AT LEAST 20 SECS\n",
+        "width": 352,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        192
+      ],
+      "id": "c806481d-aaba-497c-819a-fddc9c6b4ab7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "amount": 7
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -112,
+        -48
+      ],
+      "id": "6ab31963-0611-4b77-99d6-34fd48a5da2d",
+      "name": "Wait",
+      "webhookId": "33e71c0a-a0fa-4e40-a43a-d01389ee7997"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "EvaluationTrigger": {
+      "main": [
+        [
+          {
+            "node": "ApplyLateDays",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ApplyLateDays": {
+      "main": [
+        [
+          {
+            "node": "FilterNonPaid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "WriteMessage",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WriteMessage": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FilterNonPaid": {
+      "main": [
+        [
+          {
+            "node": "WriteMessage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cb465726-3024-4fa0-b30b-5b1212f90ff1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "83530a0d23f6961de8c60515ad013e6372e240ff37b57ddcfa7f661c8b5d7f1f"
+  },
+  "nodeGroups": [],
+  "id": "L8b8KE72mtjJYn6L",
+  "tags": []
+}
